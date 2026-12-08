@@ -12,6 +12,7 @@ import { authenticateJWT } from './middlewares/authMiddleware.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import queueRoutes from './routes/queueRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
+import reconciliationRoutes from './routes/reconciliationRoutes.js';
 
 const app = express();
 
@@ -31,6 +32,7 @@ app.use('/api', transferRoutes);
 app.use('/api/statements', statementRoutes);
 app.use('/api/queue', queueRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/reconciliation', reconciliationRoutes);
 
 app.use(errorHandler);
 
