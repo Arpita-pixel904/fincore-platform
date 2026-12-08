@@ -3,10 +3,12 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 
+import authRoutes from './routes/authRoutes.js';
 import accountRoutes from './routes/accountRoutes.js';
 import beneficiaryRoutes from './routes/beneficiaryRoutes.js';
 import transferRoutes from './routes/transferRoutes.js';
 import statementRoutes from './routes/statementRoutes.js';
+import { authenticateJWT } from './middlewares/authMiddleware.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 
 const app = express();
@@ -20,6 +22,7 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'OK', service: 'fincore-financial-api' });
 });
 
+app.use('/api/auth', authRoutes);
 app.use('/api/accounts', accountRoutes);
 app.use('/api/beneficiaries', beneficiaryRoutes);
 app.use('/api', transferRoutes);

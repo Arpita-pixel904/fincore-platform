@@ -1,3 +1,40 @@
+export const authStore = {
+  users: [
+    {
+      id: 'usr_cust_01',
+      email: 'arpita@fincore.io',
+      name: 'Arpita Gupta',
+      role: 'CUSTOMER',
+      accountId: 'acc_982104',
+      mfaEnabled: true,
+    },
+    {
+      id: 'usr_agent_01',
+      email: 'agent@fincore.io',
+      name: 'Support Agent',
+      role: 'AGENT',
+      accountId: null,
+      mfaEnabled: true,
+    },
+    {
+      id: 'usr_comp_01',
+      email: 'compliance@fincore.io',
+      name: 'Compliance Officer',
+      role: 'COMPLIANCE',
+      accountId: null,
+      mfaEnabled: true,
+    },
+    {
+      id: 'usr_admin_01',
+      email: 'admin@fincore.io',
+      name: 'Finance Admin',
+      role: 'FINANCE_ADMIN',
+      accountId: null,
+      mfaEnabled: true,
+    },
+  ],
+  mfaChallenges: new Map(), // challengeId -> { userId, otp, purpose, expiresAt }
+};
 export const db = {
   accounts: [
     {
