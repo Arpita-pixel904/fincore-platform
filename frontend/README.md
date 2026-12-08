@@ -42,3 +42,21 @@ fincore-platform/
 cd frontend
 npm install
 npm run dev
+
+# FinCore Frontend — Digital Wallet & Compliance Operations UI
+
+Next.js 16 (App Router, TypeScript, Tailwind CSS v4) web interface for the **FinCore** FinTech platform.
+
+## Routes & Modules
+* **`/` (Customer Digital Banking Dashboard):** Real-time INR available/escrow balances, beneficiary management, instant IMPS transfers, and account ledger statement.
+* **`/ops` (Compliance & Operations Console):** Role-authenticated (`FINANCE_ADMIN`) reconciliation runner, CSV audit export, Dead-Letter Queue (DLQ) replay controls, Python risk anomaly metrics, and live Server-Sent Events (SSE) stream.
+
+## Environment Variables (`frontend/.env.local`)
+```env
+NEXT_PUBLIC_BACKEND_URL=http://localhost:5000
+NEXT_PUBLIC_ANALYTICS_URL=http://localhost:8000
+
+### Local Development and Build
+npm install
+npm run dev      # Starts Next.js on http://localhost:3000
+npm run build    # Verifies TypeScript and production bundle
