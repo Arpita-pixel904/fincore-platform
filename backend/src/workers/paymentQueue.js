@@ -1,4 +1,5 @@
 import { v4 as uuidv4 } from 'uuid';
+import { notificationHub } from '../realtime/notificationHub.js';
 
 class PaymentEventPipeline {
   constructor() {
@@ -69,6 +70,14 @@ class PaymentEventPipeline {
       job.status = 'COMPLETED';
       job.updatedAt = new Date().toISOString();
       job.logs.push(`[${new Date().toISOString()}] Completed successfully`);
+
+      notificationHub.publish({
+        type: 'SETTLEMENT_UPDATE',
+        severity: 'INFO',
+        title: 'Settlement Job Completed',
+        message: `Event ${job.eventId} (${job.eventType}) settled on attempt ${job.attempts}.`,
+        metadata: { jobId: job.jobId, eventId: job.eventId },
+      });
     } catch (err) {
       job.logs.push(`[${new Date().toISOString()}] Attempt ${job.attempts} failed: ${err.message}`);
 
@@ -85,6 +94,14 @@ class PaymentEventPipeline {
         job.failureReason = err.message;
         job.logs.push(`[${new Date().toISOString()}] Moved to Dead-Letter Queue (DLQ)`);
         this.deadLetterQueue.push(job);
+
+        notificationHub.publish({
+          type: 'DLQ_ALERT',
+          severity: 'CRITICAL',
+          title: 'Settlement Moved to Dead-Letter Queue',
+          message: `Job ${job.jobId} (${job.eventId}) failed after ${job.maxAttempts} attempts: ${err.message}`,
+          metadata: { jobId: job.jobId, eventId: job.eventId },
+        });
       }
     }
   }

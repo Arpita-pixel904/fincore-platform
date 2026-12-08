@@ -11,6 +11,7 @@ import statementRoutes from './routes/statementRoutes.js';
 import { authenticateJWT } from './middlewares/authMiddleware.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import queueRoutes from './routes/queueRoutes.js';
+import notificationRoutes from './routes/notificationRoutes.js';
 
 const app = express();
 
@@ -29,6 +30,7 @@ app.use('/api/beneficiaries', beneficiaryRoutes);
 app.use('/api', transferRoutes);
 app.use('/api/statements', statementRoutes);
 app.use('/api/queue', queueRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 app.use(errorHandler);
 

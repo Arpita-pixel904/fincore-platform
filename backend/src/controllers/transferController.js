@@ -1,5 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 import { db } from '../data/store.js';
+import { notificationHub } from '../realtime/notificationHub.js';
 
 export const initiateTransfer = (req, res) => {
   const { fromAccountId = 'acc_982104', beneficiaryId, amount, description = 'Fund Transfer' } = req.body;
@@ -40,6 +41,15 @@ export const initiateTransfer = (req, res) => {
   };
 
   db.transactions.unshift(tx);
+
+  notificationHub.publish({
+    type: 'TRANSFER_SENT',
+    severity: numericAmount > 10000 ? 'WARNING' : 'INFO',
+    title: 'Outbound Transfer Executed',
+    message: `₹${numericAmount.toLocaleString('en-IN')} debited via FinCore instant rail.`,
+    metadata: { transactionId: tx.id, amount: numericAmount },
+  });
+
   res.status(201).json({ success: true, data: tx });
 };
 
