@@ -55,3 +55,33 @@ class EmiResponse(BaseModel):
     total_interest_payable: str
     total_payment: str
     schedule: List[AmortizationRow]
+
+class TransactionEvent(BaseModel):
+    transaction_id: str
+    account_id: str
+    amount: float = Field(..., gt=0)
+    hour_of_day: int = Field(..., ge=0, le=23)
+    is_new_beneficiary: bool = False
+    recent_tx_count_10m: int = Field(default=0, ge=0)
+    historical_amounts: List[float] = Field(
+        default_factory=lambda: [1200.0, 2500.0, 1800.0, 3200.0, 1500.0, 2900.0, 2100.0]
+    )
+
+
+class RiskScoreResponse(BaseModel):
+    transaction_id: str
+    account_id: str
+    risk_score: int
+    risk_tier: Literal["LOW", "MEDIUM", "HIGH", "CRITICAL"]
+    decision: Literal["ALLOW", "STEP_UP_MFA", "HOLD_FOR_COMPLIANCE"]
+    z_score: float
+    triggered_rules: List[str]
+
+
+class SyntheticBatchReport(BaseModel):
+    total_simulated_transactions: int
+    flagged_anomalies_count: int
+    anomaly_rate_percent: float
+    mean_amount: float
+    std_dev_amount: float
+    top_flagged_samples: List[RiskScoreResponse]

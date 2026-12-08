@@ -9,7 +9,15 @@ from app.schemas import (
     InterestResponse,
     EmiRequest,
     EmiResponse,
+    TransactionEvent,
+    RiskScoreResponse,
+    SyntheticBatchReport,
 )
+from app.risk_engine import (
+    evaluate_transaction_risk,
+    generate_synthetic_risk_report,
+)
+
 from app.calculator import (
     calculate_transfer_fee,
     calculate_interest_accrual,
@@ -66,3 +74,12 @@ def get_emi(payload: EmiRequest):
         )
     except (InvalidOperation, ValueError) as exc:
         raise HTTPException(status_code=400, detail=str(exc))
+
+@app.post("/api/risk/score-transaction", response_model=RiskScoreResponse)
+def score_transaction(payload: TransactionEvent):
+    return evaluate_transaction_risk(payload.model_dump())
+
+
+@app.get("/api/risk/synthetic-report", response_model=SyntheticBatchReport)
+def get_synthetic_report(sample_size: int = 200):
+    return generate_synthetic_risk_report(sample_size=sample_size)
