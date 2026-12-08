@@ -2,6 +2,11 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import swaggerUi from 'swagger-ui-express';
+import YAML from 'yamljs';
+
 
 import authRoutes from './routes/authRoutes.js';
 import accountRoutes from './routes/accountRoutes.js';
@@ -14,6 +19,11 @@ import queueRoutes from './routes/queueRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
 import reconciliationRoutes from './routes/reconciliationRoutes.js';
 
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const swaggerDocument = YAML.load(path.join(__dirname, '../docs/openapi.yaml'));
+
 const app = express();
 
 app.use(helmet());
@@ -24,6 +34,13 @@ app.use(morgan('dev'));
 app.get(['/health', '/api/health'], (req, res) => {
   res.json({ status: 'OK', service: 'fincore-financial-api' });
 });
+
+app.get('/api/openapi.json', (req, res) => {
+  res.status(200).json(swaggerDocument);
+});
+app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument, {
+  customSiteTitle: 'FinCore API Portal — Swagger UI',
+}));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/accounts', accountRoutes);

@@ -1,0 +1,215 @@
+openapi: 3.0.3
+info:
+  title: FinCore FinTech Core Ledger & Payment API
+  version: 1.0.0
+  description: |
+    Production-grade Digital Wallet, Double-Entry Ledger, RBAC/MFA Security,
+    Async Event Pipeline, Real-Time SSE Notifications, and Automated Reconciliation API.
+  contact:
+    name: FinCore Platform Engineering
+servers:
+  - url: http://localhost:5000
+    description: Local & Docker Compose Development Server
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    LoginRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          example: admin@fincore.io
+    VerifyMfaRequest:
+      type: object
+      required: [challengeId, otp]
+      properties:
+        challengeId:
+          type: string
+          example: ch_98a12b
+        otp:
+          type: string
+          example: "482910"
+    TransferRequest:
+      type: object
+      required: [beneficiaryId, amount]
+      properties:
+        beneficiaryId:
+          type: string
+          example: ben_01
+        amount:
+          type: number
+          example: 15000
+        description:
+          type: string
+          example: Vendor settlement payment
+    ReconciliationRequest:
+      type: object
+      properties:
+        batchDate:
+          type: string
+          example: "2026-12-09"
+        injectSimulatedDiscrepancy:
+          type: boolean
+          default: false
+    QueueEventRequest:
+      type: object
+      required: [eventId, transactionId, amount]
+      properties:
+        eventId:
+          type: string
+          example: evt_imps_1001
+        transactionId:
+          type: string
+          example: tx_1001
+        amount:
+          type: number
+          example: 4500
+        rail:
+          type: string
+          example: IMPS
+
+paths:
+  /health:
+    get:
+      summary: Service Health Check
+      tags: [System]
+      responses:
+        "200":
+          description: Service is healthy and operational
+
+  /api/auth/login:
+    post:
+      summary: Initiate Passwordless / MFA Login Challenge
+      tags: [Authentication & MFA]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: MFA challenge issued
+
+  /api/auth/verify-mfa:
+    post:
+      summary: Verify Login OTP & Issue Role-Scoped JWT
+      tags: [Authentication & MFA]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyMfaRequest"
+      responses:
+        "200":
+          description: JWT accessToken returned
+
+  /api/auth/mfa/challenge:
+    post:
+      summary: Issue Step-Up Transaction MFA Challenge (> ₹10,000)
+      tags: [Authentication & MFA]
+      security:
+        - BearerAuth: []
+      responses:
+        "201":
+          description: Step-up challengeId generated
+
+  /api/transfers:
+    post:
+      summary: Execute Double-Entry Fund Transfer (Step-Up MFA Enforced > ₹10,000)
+      tags: [Payments & Transfers]
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: header
+          name: x-mfa-challenge-id
+          schema:
+            type: string
+          description: Required when transfer amount exceeds ₹10,000
+        - in: header
+          name: x-mfa-otp
+          schema:
+            type: string
+          description: Step-up OTP (917305)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransferRequest"
+      responses:
+        "201":
+          description: Transfer settled & double-entry ledger updated
+        "428":
+          description: Step-up MFA precondition required
+
+  /api/queue/events:
+    post:
+      summary: Enqueue Idempotent Settlement Event
+      tags: [Async Event Pipeline]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QueueEventRequest"
+      responses:
+        "202":
+          description: Event enqueued for asynchronous processing
+        "200":
+          description: Duplicate event ignored idempotently
+
+  /api/queue/metrics:
+    get:
+      summary: Inspect Queue Depth, Retries & Dead-Letter Queue (DLQ)
+      tags: [Async Event Pipeline]
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Real-time worker metrics
+
+  /api/notifications/stream:
+    get:
+      summary: Subscribe to Real-Time Server-Sent Events (SSE) Activity Stream
+      tags: [Real-Time Notifications]
+      responses:
+        "200":
+          description: text/event-stream continuous connection
+
+  /api/reconciliation/run:
+    post:
+      summary: Execute Automated Double-Entry Ledger Reconciliation (COMPLIANCE / FINANCE_ADMIN)
+      tags: [Reconciliation & Audit]
+      security:
+        - BearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReconciliationRequest"
+      responses:
+        "201":
+          description: Reconciliation report generated
+        "403":
+          description: Forbidden role
+
+  /api/reconciliation/export/csv:
+    get:
+      summary: Download Latest Settlement Audit Report as CSV
+      tags: [Reconciliation & Audit]
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: CSV audit attachment
