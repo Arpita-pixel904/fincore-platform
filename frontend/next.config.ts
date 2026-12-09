@@ -6,6 +6,7 @@ const ANALYTICS_INTERNAL_URL =
   process.env.ANALYTICS_INTERNAL_URL || 'https://fincore-analytics-service.onrender.com';
 
 const nextConfig: NextConfig = {
+  skipTrailingSlashRedirect: true,
   async rewrites() {
     return [
       {
