@@ -1,5 +1,5 @@
-const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5000';
-const ANALYTICS_URL = process.env.NEXT_PUBLIC_ANALYTICS_URL || 'http://localhost:8000';
+const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || '';
+const ANALYTICS_URL = process.env.NEXT_PUBLIC_ANALYTICS_URL || '/analytics';
 
 export async function loginWithMFA(email: string) {
   const loginRes = await fetch(`${BACKEND_URL}/api/auth/login`, {
